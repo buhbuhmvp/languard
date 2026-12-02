@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LanGuard — LAN dashboard</title>
+  <%= csrf_meta_tags %>
+  <style>
+    :root {
+      --bg:#0f1115; --panel:#171a21; --line:#262b36; --ink:#e6e9ef; --dim:#8b93a7;
+      --accent:#4c8dff; --ok:#2ea043; --warn:#d29922; --bad:#e5534b;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink);
+           font:14px/1.5 "Segoe UI", system-ui, sans-serif; }
+    .wrap { max-width:1180px; margin:0 auto; padding:24px 20px 60px; }
+    header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+    h1 { margin:0; font-size:22px; }
+    .sub { margin:4px 0 0; color:var(--dim); font-size:12px; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px;
+             text-transform:uppercase; letter-spacing:.4px; font-weight:600; }
+    .badge.active { background:#12351f; color:#4ade80; }
+    .badge.idle   { background:#33280e; color:var(--warn); }
+    .badge.gone   { background:#22262e; color:#6e7681; }
+    .badge.ok     { background:#12351f; color:#4ade80; }
+    .badge.warn   { background:#33280e; color:var(--warn); }
+    .badge.critical { background:#3d0f0f; color:#ff7b72; }
+    .badge.high   { background:#3a1c10; color:#ffa657; }
+    .badge.medium { background:#33280e; color:var(--warn); }
+    .badge.low    { background:#17233a; color:#7aa7ff; }
+    .badge.confirmed { background:#12351f; color:#4ade80; }
+    .badge.likely { background:#33280e; color:var(--warn); }
+    .badge.lead   { background:#22262e; color:var(--dim); }
+    .banner { padding:10px 12px; border-radius:6px; margin:12px 0; font-size:13px; border:1px solid; }
+    .banner.notice { background:#10281a; border-color:#1f5130; }
+    .banner.alert  { background:#2d1414; border-color:#6e2626; }
+    .banner.warn   { background:#2c2410; border-color:#6b5518; }
+    dialogs {}
+    .stats { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin:18px 0; }
+    .stat { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+    .stat b { display:block; font-size:20px; }
+    .stat span { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
+    table { width:100%; border-collapse:collapse; background:var(--panel);
+            border-radius:8px; overflow:hidden; }
+    th,td { text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); font-size:13px; }
+    th { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
+    tbody tr:hover { background:#1c2029; }
+    .mono { font-family:"Cascadia Mono",Consolas,monospace; font-size:12px; }
+    .dim { color:var(--dim); }
+    form { display:inline; }
+    button { font:inherit; color:var(--ink); background:var(--panel); cursor:pointer;
+             border:1px solid var(--line); border-radius:6px; padding:5px 10px; font-size:12px; }
+    button:hover:not(:disabled) { border-color:var(--accent); }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    .actions button { margin-right:4px; }
+    .toolbar { display:flex; gap:8px; align-items:center; margin:16px 0 8px; }
+    .findings { list-style:none; padding:0; margin:0; display:grid; gap:8px; }
+    .findings li { background:var(--panel); border:1px solid var(--line);
+                   border-radius:8px; padding:11px 13px; }
+    .fhead { display:flex; gap:8px; align-items:center; margin-bottom:5px; }
+    .findings p { margin:3px 0 0; font-size:12px; color:var(--dim); }
+    footer { margin-top:30px; padding-top:14px; border-top:1px solid var(--line);
+             color:var(--dim); font-size:12px; }
+    @media (max-width:860px){ .stats{grid-template-columns:repeat(3,1fr);} }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>LanGuard</h1>
+      <p class="sub">
+        <% if @lan %>
+          <%= @lan.network %> &middot; gateway <%= @lan.gateway || "none" %> &middot;
+          <%= @lan.description %>
+        <% else %>
+          <%= @lan_error %>
+        <% end %>
+      </p>
+    </div>
+    <div>
+      <% if @elevated %>
+        <span class="badge ok">Administrator — blocks enabled</span>
+      <% else %>
+        <span class="badge warn">Not elevated — read-only</span>
+      <% end %>
+    </div>
+  </header>
+
+  <% if @flash["notice"] %><div class="banner notice"><%= @flash["notice"] %></div><% end %>
+  <% if @flash["alert"] %><div class="banner alert"><%= @flash["alert"] %></div><% end %>
+
+  <% unless @elevated %>
+    <div class="banner warn">
+      Firewall blocks and port closure need Administrator. Requests will be refused by the
+      system with an explanation — never silently ignored.
+    </div>
+  <% end %>
+
+  <section class="stats">
+    <div class="stat"><b><%= @devices.size %></b><span>devices known</span></div>
+    <div class="stat"><b><%= @counts["active"] || 0 %></b><span>active</span></div>
+    <div class="stat"><b><%= @counts["idle"] || 0 %></b><span>idle</span></div>
+    <div class="stat"><b><%= @counts["gone"] || 0 %></b><span>gone</span></div>
+    <div class="stat"><b><%= @findings.size %></b><span>findings</span></div>
+    <div class="stat"><b><%= @elevated ? "yes" : "no" %></b><span>elevated</span></div>
+  </section>
+
+  <div class="toolbar">
+    <%= form_with url: scan_path, method: :post, local: true do %>
+      <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+      <button type="submit" <%= "disabled" unless @lan %>>Scan network</button>
+    <% end %>
+    <span class="dim">Blocks apply to this machine only.</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>State</th><th>IP</th><th>MAC</th><th>Vendor</th>
+        <th>Last seen</th><th>Risk</th><th>Ports</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @devices.each do |d| %>
+        <tr>
+          <td><span class="badge <%= d.state %>"><%= d.state %></span></td>
+          <td class="mono"><%= d.ip %></td>
+          <td class="mono dim"><%= d.mac || "—" %></td>
+          <td><%= d.vendor.to_s.empty? ? "—" : d.vendor %></td>
+          <td class="dim"><%= d.last_seen.to_s[0, 19].to_s.tr("T", " ") %></td>
+          <td><%= d.risk.to_i.positive? ? d.risk : "—" %></td>
+          <td class="mono"><%= d.open_ports.empty? ? "—" : d.open_ports.join(", ") %></td>
+          <td class="actions">
+            <%= form_with url: block_path, method: :post, local: true do %>
+              <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+              <%= hidden_field_tag :ip, d.ip %>
+              <button type="submit" <%= "disabled" unless @elevated %>
+                      title="Stop all traffic between this machine and that device">Block all</button>
+            <% end %>
+            <%= form_with url: close_port_path, method: :post, local: true do %>
+              <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+              <%= hidden_field_tag :ip, d.ip %>
+              <%= hidden_field_tag :port, 3389 %>
+              <button type="submit" <%= "disabled" unless @elevated %>
+                      title="Make port 3389 unreachable from this machine">Close 3389</button>
+            <% end %>
+            <%= form_with url: unblock_path, method: :post, local: true do %>
+              <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+              <%= hidden_field_tag :ip, d.ip %>
+              <button type="submit" <%= "disabled" unless @elevated %>>Unblock</button>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @devices.empty? %>
+    <p class="dim" style="padding:18px 4px;">No devices known yet. Run a scan.</p>
+  <% end %>
+
+  <% if @findings.any? %>
+    <h2 style="font-size:15px;margin:26px 0 10px;">Findings</h2>
+    <ul class="findings">
+      <% @findings.each do |f| %>
+        <li>
+          <div class="fhead">
+            <span class="badge <%= f["severity"] %>"><%= f["severity"] %></span>
+            <span class="badge <%= f["confidence"] %>"><%= f["confidence"] %></span>
+            <b><%= f["title"] %></b>
+          </div>
+          <p><%= f["detail"] %></p>
+          <p class="mono"><%= f["device_key"] %></p>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <footer>
+    Blocking stops traffic between this machine and one device. It does <b>not</b> remove that
+    device from the LAN, and it cannot close a port listening on someone else&apos;s machine —
+    it makes that port unreachable from here.
+  </footer>
+</div>
+</body>
+</html>

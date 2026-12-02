@@ -1,0 +1,24 @@
+[package]
+name = "languard"
+version = "1.0.0"
+edition = "2021"
+description = "LAN inventory, threat detection and firewall enforcement for one LAN"
+
+[[bin]]
+name = "languard"
+path = "src/main.rs"
+
+[[bin]]
+name = "languard-gui"
+path = "src/bin/gui.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts"] }
+egui = "0.37"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+strip = true

@@ -1,0 +1,14 @@
+F:\Projects\LanGuard\csharp\obj\Debug\net10.0-windows\LanGuard.GeneratedMSBuildEditorConfig.editorconfig
+F:\Projects\LanGuard\csharp\obj\Debug\net10.0-windows\LanGuard.AssemblyInfoInputs.cache
+F:\Projects\LanGuard\csharp\obj\Debug\net10.0-windows\LanGuard.AssemblyInfo.cs
+F:\Projects\LanGuard\csharp\obj\Debug\net10.0-windows\LanGuard.csproj.CoreCompileInputs.cache
+F:\Projects\LanGuard\csharp\obj\Debug\net10.0-windows\LanGuard.genruntimeconfig.cache
+F:\Projects\LanGuard\csharp\bin\Debug\net10.0-windows\languard-gui.exe
+F:\Projects\LanGuard\csharp\bin\Debug\net10.0-windows\languard-gui.deps.json
+F:\Projects\LanGuard\csharp\bin\Debug\net10.0-windows\languard-gui.runtimeconfig.json
+F:\Projects\LanGuard\csharp\bin\Debug\net10.0-windows\languard-gui.dll
+F:\Projects\LanGuard\csharp\bin\Debug\net10.0-windows\languard-gui.pdb
+F:\Projects\LanGuard\csharp\obj\Debug\net10.0-windows\languard-gui.dll
+F:\Projects\LanGuard\csharp\obj\Debug\net10.0-windows\refint\languard-gui.dll
+F:\Projects\LanGuard\csharp\obj\Debug\net10.0-windows\languard-gui.pdb
+F:\Projects\LanGuard\csharp\obj\Debug\net10.0-windows\ref\languard-gui.dll

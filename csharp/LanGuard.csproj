@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>languard</AssemblyName>
+    <RootNamespace>LanGuard</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="gui/**" Condition="'$(LanGuardCli)' == 'true'" />
+    <!-- The GUI is a separate executable that links the same engine. Excluding it from the CLI
+         build avoids two entry points in one assembly. -->
+    <Compile Remove="Gui.cs" Condition="'$(LanGuardGui)' != 'true'" />
+    <Compile Remove="Program.cs" Condition="'$(LanGuardGui)' == 'true'" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(LanGuardGui)' == 'true'">
+    <AssemblyName>languard-gui</AssemblyName>
+    <OutputType>WinExe</OutputType>
+  </PropertyGroup>
+
+</Project>
